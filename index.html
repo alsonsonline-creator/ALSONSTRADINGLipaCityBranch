@@ -21,29 +21,242 @@
 
 <style>
   html, body {
-    margin: 0;
-    padding: 0;
-    width: 100%;
-    height: 100%;
+    margin: 0; padding: 0;
+    width: 100%; height: 100%;
     overflow: hidden;
-    background: #ffffff;
+    background: #6b0000;
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
   }
-  iframe {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
+
+  /* ===== THE SYSTEM (iframe) ===== */
+  #app {
+    position: fixed; top: 0; left: 0;
+    width: 100%; height: 100%;
     border: 0;
+  }
+
+  /* ===== LOADING SCREEN ===== */
+  #splash {
+    position: fixed; inset: 0; z-index: 10;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #3d0000 0%, #8b0000 45%, #e53935 100%);
+    background-size: 200% 200%;
+    animation: bgShift 7s ease-in-out infinite alternate;
+    overflow: hidden;
+    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+    transition: opacity .8s ease, transform .8s ease, visibility .8s;
+  }
+  #splash.hide {
+    opacity: 0; transform: scale(1.07);
+    visibility: hidden; pointer-events: none;
+  }
+  @keyframes bgShift { from { background-position: 0% 0%; } to { background-position: 100% 100%; } }
+
+  /* glowing blobs */
+  .blob {
+    position: absolute; border-radius: 50%;
+    filter: blur(60px); opacity: .55;
+    background: radial-gradient(circle, rgba(255,120,100,.9), rgba(255,60,60,0) 70%);
+  }
+  .b1 { width: 55vmax; height: 55vmax; top: -20vmax; left: -15vmax; animation: floatA 9s ease-in-out infinite alternate; }
+  .b2 { width: 45vmax; height: 45vmax; bottom: -18vmax; right: -12vmax; animation: floatB 11s ease-in-out infinite alternate; }
+  @keyframes floatA { to { transform: translate(12vmax, 9vmax) scale(1.2); } }
+  @keyframes floatB { to { transform: translate(-10vmax, -8vmax) scale(1.15); } }
+
+  /* rising particles */
+  .p {
+    position: absolute; bottom: -20px; border-radius: 50%;
+    background: rgba(255,255,255,.75);
+    box-shadow: 0 0 10px rgba(255,255,255,.8);
+    animation: rise linear infinite;
+  }
+  @keyframes rise {
+    0%   { transform: translateY(0) scale(.4); opacity: 0; }
+    15%  { opacity: 1; }
+    100% { transform: translateY(-110vh) scale(1.2); opacity: 0; }
+  }
+
+  /* logo */
+  .logo-wrap {
+    position: relative; z-index: 2;
+    width: 170px; height: 170px;
+    display: flex; align-items: center; justify-content: center;
+    animation: popIn .9s cubic-bezier(.2,1.3,.4,1) both;
+  }
+  @keyframes popIn { from { transform: scale(.3) translateY(30px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+  .ring {
+    position: absolute; inset: 15px; border-radius: 50%;
+    border: 2px solid rgba(255,255,255,.65);
+    animation: pulse 2.6s ease-out infinite;
+  }
+  .ring.r2 { animation-delay: 1.3s; }
+  @keyframes pulse { 0% { transform: scale(.75); opacity: .9; } 100% { transform: scale(1.7); opacity: 0; } }
+
+  .spin {
+    position: absolute; inset: 4px; border-radius: 50%;
+    border: 3px solid rgba(255,255,255,.18);
+    border-top-color: #fff; border-right-color: rgba(255,255,255,.7);
+    animation: spin 1.3s linear infinite;
+  }
+  .spin.s2 {
+    inset: 12px; border-width: 2px;
+    border-top-color: transparent; border-bottom-color: #ffcdd2;
+    animation-duration: 2.2s; animation-direction: reverse;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .logo {
+    position: relative; z-index: 2;
+    width: 112px; height: 112px; border-radius: 50%;
+    background: #fff; padding: 10px; box-sizing: border-box;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 10px 35px rgba(0,0,0,.45), 0 0 40px rgba(255,255,255,.35);
+    animation: bob 3s ease-in-out infinite;
+  }
+  .logo img { width: 100%; height: 100%; object-fit: contain; border-radius: 50%; }
+  @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+  /* text */
+  .title {
+    position: relative; z-index: 2;
+    margin: 26px 16px 0; text-align: center;
+    font-size: clamp(22px, 5.5vw, 34px); font-weight: 800; letter-spacing: 3px;
+    background: linear-gradient(90deg, #fff 0%, #ffd0d0 25%, #fff 50%, #ffd0d0 75%, #fff 100%);
+    background-size: 220% 100%;
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent; color: transparent;
+    animation: shine 3s linear infinite, fadeUp .9s .3s ease both;
+    filter: drop-shadow(0 2px 8px rgba(0,0,0,.35));
+  }
+  @keyframes shine { to { background-position: -220% 0; } }
+  .sub {
+    position: relative; z-index: 2;
+    margin-top: 8px; color: rgba(255,255,255,.85);
+    font-size: clamp(11px, 3vw, 14px); letter-spacing: 6px; text-transform: uppercase;
+    animation: fadeUp .9s .5s ease both;
+  }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+
+  /* progress */
+  .bar-wrap {
+    position: relative; z-index: 2;
+    width: min(290px, 72vw); margin-top: 34px;
+    animation: fadeUp .9s .7s ease both;
+  }
+  .bar {
+    height: 7px; border-radius: 10px; overflow: hidden;
+    background: rgba(255,255,255,.2);
+    box-shadow: inset 0 1px 3px rgba(0,0,0,.35);
+  }
+  .fill {
+    height: 100%; width: 0%; border-radius: 10px;
+    background: linear-gradient(90deg, #ffffff, #ffb3b3, #ffffff);
+    background-size: 200% 100%;
+    box-shadow: 0 0 14px rgba(255,255,255,.8);
+    animation: slide 1.4s linear infinite;
+    transition: width .35s ease;
+  }
+  @keyframes slide { to { background-position: -200% 0; } }
+  .status {
+    margin-top: 12px; text-align: center;
+    color: rgba(255,255,255,.9); font-size: 13px; letter-spacing: 1px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #splash, #splash * { animation-duration: .01s !important; animation-iteration-count: 1 !important; }
   }
 </style>
 </head>
 <body>
-<iframe
+
+<iframe id="app"
   src="https://script.google.com/macros/s/AKfycbzut_UuaSQ4a03PuUpY4UfUkpq85f0t1rPcXcFKQUb0aNqpjEIhBUyqBzzBV_qW6SY2YQ/exec"
   title="ALSON'S TRADING - Lipa City Branch"
   allow="autoplay; fullscreen; clipboard-read; clipboard-write; camera; microphone; geolocation"
   allowfullscreen>
 </iframe>
+
+<div id="splash">
+  <div class="blob b1"></div>
+  <div class="blob b2"></div>
+  <div id="particles"></div>
+
+  <div class="logo-wrap">
+    <div class="ring"></div>
+    <div class="ring r2"></div>
+    <div class="spin"></div>
+    <div class="spin s2"></div>
+    <div class="logo">
+      <img src="ALSON%27S%20TRADING%20Logo.png" alt="ALSON'S TRADING" onerror="this.style.display='none'">
+    </div>
+  </div>
+
+  <div class="title">ALSON'S TRADING</div>
+  <div class="sub">Lipa City Branch</div>
+
+  <div class="bar-wrap">
+    <div class="bar"><div class="fill" id="fill"></div></div>
+    <div class="status"><span id="msg">Loading system</span> <span id="pct">0%</span></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var MIN_SHOW = 2400;     // pinakamababang oras (ms) na makikita ang loading screen
+  var MAX_WAIT = 20000;    // kung hindi pa rin nag-load, itatago na rin pagkatapos nito
+  var start = Date.now(), progress = 0, done = false;
+
+  var splash = document.getElementById('splash');
+  var fill = document.getElementById('fill');
+  var pct = document.getElementById('pct');
+  var msg = document.getElementById('msg');
+  var app = document.getElementById('app');
+
+  // particles
+  var box = document.getElementById('particles');
+  for (var i = 0; i < 26; i++) {
+    var d = document.createElement('div');
+    var s = 3 + Math.random() * 6;
+    d.className = 'p';
+    d.style.width = d.style.height = s + 'px';
+    d.style.left = (Math.random() * 100) + '%';
+    d.style.animationDuration = (6 + Math.random() * 8) + 's';
+    d.style.animationDelay = (-Math.random() * 10) + 's';
+    box.appendChild(d);
+  }
+
+  function setProgress(v) {
+    progress = v;
+    fill.style.width = v + '%';
+    pct.textContent = Math.round(v) + '%';
+  }
+
+  // dahan-dahang tumataas hanggang 90% habang naglo-load
+  var timer = setInterval(function () {
+    if (done) return;
+    setProgress(progress + (90 - progress) * 0.035);
+    if (progress > 35) msg.textContent = 'Preparing data';
+    if (progress > 70) msg.textContent = 'Almost ready';
+  }, 120);
+
+  function finish() {
+    if (done) return;
+    done = true;
+    clearInterval(timer);
+    msg.textContent = 'Ready';
+    setProgress(100);
+    var wait = Math.max(0, MIN_SHOW - (Date.now() - start)) + 450;
+    setTimeout(function () {
+      splash.classList.add('hide');
+      setTimeout(function () { if (splash.parentNode) splash.parentNode.removeChild(splash); }, 1000);
+    }, wait);
+  }
+
+  app.addEventListener('load', finish);
+  setTimeout(finish, MAX_WAIT);
+})();
+</script>
 </body>
 </html>
