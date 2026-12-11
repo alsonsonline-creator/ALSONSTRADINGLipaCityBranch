@@ -1,0 +1,23 @@
+{
+  "name": "ALSON'S TRADING - Lipa City Branch",
+  "short_name": "ALSON'S",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#8B0000",
+  "icons": [
+    {
+      "src": "ALSON%27S%20TRADING%20Logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "ALSON%27S%20TRADING%20Logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
